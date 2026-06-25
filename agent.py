@@ -11,9 +11,10 @@ from openai import OpenAI
 # ==================== CONFIGURATION ====================
 SCOPES = ['https://www.googleapis.com/auth/gmail.modify']
 
-TELEGRAM_TOKEN = "8750675371:AAE_VT3zQ5ZUDOuWhk0MXw65p8CDkcXcx6M"
-TELEGRAM_CHAT_ID = "2121493130"
-OPENAI_API_KEY = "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"
+# Secure environment variable retrieval
+TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
+TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
 bot = telebot.TeleBot(TELEGRAM_TOKEN)
 ai_client = OpenAI(
@@ -76,7 +77,7 @@ def process_inbox():
             print("No new unread emails.")
             return
 
-        # Initialize the offset tracker with current updates so we skip old history
+        # Initialize the offset tracker with current updates to skip old history
         init_updates = bot.get_updates(offset=-1)
         last_update_id = init_updates[-1].update_id if init_updates else 0
 
@@ -167,7 +168,7 @@ def process_inbox():
                         
                 time.sleep(2)
 
-            # Mark processed regardless of approval to clear the queue cleanly
+            # Mark processed regardless of approval to clean the queue cleanly
             service.users().messages().batchModify(
                 userId='me', 
                 body={'ids': [msg_id], 'removeLabelIds': ['UNREAD']}
